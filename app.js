@@ -1,5 +1,5 @@
 /* Trung tâm kênh VinFast SAMCO — giao diện. Không chứa token hay mật khẩu: mọi khóa nằm ở Apps Script. */
-const API_URL_DEFAULT = '__API__';
+const API_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbziiWWpfh4e72g72WWzMWuCXx7_bDIcPt7goKXqEatH9aSc-x9gjeZgtJqqHDVOZEwB/exec';
 const LS_API = 'ttk-api', LS_KEY = 'ttk-key';
 const KENH = [
   { k: 'Facebook', s: 'Facebook', ic: 'facebook', col: '#0866FF' },
