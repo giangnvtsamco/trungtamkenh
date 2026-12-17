@@ -216,19 +216,26 @@ async function load(silent) {
 }
 function renderSpin() { if (!S.d) $('#app').innerHTML = '<div class="login" style="text-align:center"><span class="spin"></span> Đang tải…</div>'; }
 function loginView(msg) {
+  const coLink = !!apiUrl();
   $('#app').innerHTML = `<div class="login">
     <small style="font-size:11px;letter-spacing:.32em;font-weight:700;color:var(--accent)">VINFAST SAMCO</small>
-    <h2>Trung tâm kênh</h2><p>Nhập link Apps Script và mã truy cập: mã quản trị hoặc mã người duyệt (xem trong Sheet: menu Trung tâm kênh &gt; Xem mã truy cập).</p>
+    <h2>Trung tâm kênh</h2><p>Nhập mã PIN 6 số.</p>
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
-    <label class="f">Link Apps Script (/exec)</label><input class="in" id="lgApi" value="${esc(apiUrl())}" placeholder="https://script.google.com/macros/s/.../exec">
-    <label class="f">Mã truy cập</label><input class="in" id="lgKey" autocomplete="current-password" type="password">
-    <div class="btns" style="margin-top:14px"><button class="btn pri" id="lgGo">Vào</button><a class="btn" href="?demo">Xem bản thử</a></div></div>`;
-  $('#lgGo').onclick = () => {
+    <input class="in pin" id="lgKey" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" aria-label="Mã PIN">
+    <div id="lgApiBox" ${coLink ? 'hidden' : ''}><label class="f">Link Apps Script (/exec)</label><input class="in" id="lgApi" value="${esc(apiUrl())}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div class="btns" style="margin-top:14px"><button class="btn pri" id="lgGo">Vào</button><a class="btn" href="?demo">Xem bản thử</a>${coLink ? '<button class="btn" id="lgDoi" style="margin-left:auto">Đổi link</button>' : ''}</div></div>`;
+  const go = () => {
     const a = $('#lgApi').value.trim(), k = $('#lgKey').value.trim();
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(a)) return toast('Link phải có dạng https://script.google.com/macros/s/.../exec');
-    if (!k) return toast('Vui lòng nhập mã truy cập.');
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(a)) { $('#lgApiBox').hidden = false; return toast('Link phải có dạng https://script.google.com/macros/s/.../exec'); }
+    if (!k) return toast('Vui lòng nhập mã PIN.');
     localStorage.setItem(LS_API, a); localStorage.setItem(LS_KEY, k); load();
   };
+  $('#lgGo').onclick = go;
+  if (coLink) $('#lgDoi').onclick = () => { $('#lgApiBox').hidden = false; $('#lgDoi').remove(); };
+  const pin = $('#lgKey');
+  pin.onkeydown = e => { if (e.key === 'Enter') go(); };
+  pin.oninput = () => { if (/^\d{6}$/.test(pin.value)) go(); };
+  setTimeout(() => pin.focus(), 50);
 }
 
 /* ---------- giao diện chính ---------- */
@@ -939,7 +946,7 @@ function help() {
     </ol>
     <label class="f">Ý nghĩa màu chip</label>
     <div class="chs" style="margin-top:4px"><span class="ch ok">Đã đăng / Đã hẹn</span><span class="ch auto">Tự đăng (chờ tới giờ)</span><span class="ch run">Đang đăng</span><span class="ch hand">Cần hẹn tay / Chờ duyệt</span><span class="ch bad">Lỗi / Quá giờ / Cần sửa</span><span class="ch off">Tạm dừng / Chờ clip</span></div>
-    <p class="muted" style="font-size:12.5px;margin-top:14px">Token Meta, App Secret chỉ lưu trong Apps Script, không nằm trên trang này. Trang chỉ gọi được Apps Script khi có mã truy cập.</p>`;
+    <p class="muted" style="font-size:12.5px;margin-top:14px">Token Meta, App Secret chỉ lưu trong Apps Script, không nằm trên trang này. Trang chỉ gọi được Apps Script khi có mã PIN.</p>`;
   openModal();
   $('#mClose').onclick = closeModal;
 }
